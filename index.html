@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Code Quest ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #0a0a0a;
+    color: #ffffff;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #ff8dd6;
+  }
+
+  #topicsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 900px;
+    margin: auto;
+  }
+
+  .topic-card {
+    background: #1e1e2f;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #8a2be2;
+    padding: 20px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .topic-card:hover {
+    background: #2b2b3e;
+  }
+
+  .topic-card h2 {
+    margin: 0 0 10px 0;
+    color: #d69eff;
+  }
+
+  .topic-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    margin-top: 10px;
+  }
+
+  .topic-card.active .topic-content {
+    max-height: 2000px; /* Adjust based on content length */
+  }
+
+  .question {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+  }
+
+  .question input[type="checkbox"] {
+    margin-right: 10px;
+    accent-color: #ff8dd6;
+    transform: scale(1.2);
+  }
+
+  .question label a {
+    color: #e2baff;
+    text-decoration: none;
+  }
+
+  .question label a:hover {
+    text-decoration: underline;
+  }
+
+  .progress-container {
+    background-color: #555;
+    border-radius: 5px;
+    height: 20px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background-color: #b266ff;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .overall-progress-wrapper {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #333;
+    padding: 10px 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 8px #8a2be2;
+  }
+
+  .overall-progress-bar {
+    background-color: #444;
+    border-radius: 5px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .overall-progress-bar div {
+    height: 100%;
+    background-color: #d291ff;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .diff-label {
+    font-weight: bold;
+    margin-top: 12px;
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 5px;
+    font-size: 24px;
+  }
+
+  .easy {
+    background-color: #2e8b57;
+    color: white;
+  }
+
+  .medium {
+    background-color: #ffb84d;
+    color: black;
+    font-size: 20px;
+  }
+
+  .hard {
+    background-color: #e63946;
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding: 10px;
+    }
+
+    .topic-card {
+      padding: 15px;
+    }
+
+    .question label {
+      font-size: 24px;
+    }
+
+    .diff-label {
+      font-size: 32px;
+    }
+  }
+</style>
+
+  
+</head>
+<body>
+  <header>
+    <h1>✨ DSA Code Quest ✨</h1>
+    <p style="text-align: center; margin: 20px 0;">
+  <a href="https://github.com/kunal-kushwaha/DSA-Bootcamp-Java/tree/main/assignments" 
+     target="_blank" 
+     style="color: white; 
+            font-size: 1.1rem; 
+            text-decoration: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            display: inline-block;">
+    🔗 GitHub Source (Kunal's DSA Bootcamp)
+  </a>
+</p>
+    <div class="progress-container">
+      <div class="progress-bar" id="overallProgress"></div>
+    </div>
+  </header>
+  <main>
+    <div id="topicsContainer"></div>
+  </main>
+  <script>
+    const topicsInOrder = ["Arrays", "Searching" ,  "Sorting", "Strings", "Patterns" , "Recursion" , "Bit Manipulation" , "Math" , "OOPs" , "Linked List" , "Stack and Queue" , "Tree"];
+
+    const customQuestions = {
+      "Arrays": [
+        ["Easy", ""],
+        ["Build Array from Permutation", "https://leetcode.com/problems/build-array-from-permutation/"],
+        ["Concatenation of Array", "https://leetcode.com/problems/concatenation-of-array/"],
+        ["Running Sum of 1d Array", "https://leetcode.com/problems/running-sum-of-1d-array/"],
+        ["Richest Customer Wealth", "https://leetcode.com/problems/richest-customer-wealth/"],
+        ["Shuffle the Array", "https://leetcode.com/problems/shuffle-the-array/"],
+        ["Kids With the Greatest Number of Candies", "https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/"],
+        ["Number of Good Pairs", "https://leetcode.com/problems/number-of-good-pairs/"],
+        ["How Many Numbers Are Smaller Than the Current Number", "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/"],
+        ["Create Target Array in the Given Order", "https://leetcode.com/problems/create-target-array-in-the-given-order/"],
+        ["Check if the Sentence Is Pangram", "https://leetcode.com/problems/check-if-the-sentence-is-pangram/"],
+        ["Count Items Matching a Rule", "https://leetcode.com/problems/count-items-matching-a-rule/"],
+        ["Medium", ""],
+        ["Spiral Matrix", "https://leetcode.com/problems/spiral-matrix/"],
+        ["Spiral Matrix II", "https://leetcode.com/problems/spiral-matrix-ii/"],
+        ["Spiral Matrix III", "https://leetcode.com/problems/spiral-matrix-iii/"],
+        ["Set Matrix Zeroes", "https://leetcode.com/problems/set-matrix-zeroes/"],
+        ["Product of Array Except Self", "https://leetcode.com/problems/product-of-array-except-self/"],
+        ["Find First and Last Position of Element in Sorted Array", "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"],
+        ["Jump Game", "https://leetcode.com/problems/jump-game/"],
+        ["Rotate Array", "https://leetcode.com/problems/rotate-array/"],
+        ["Sort Colors", "https://leetcode.com/problems/sort-colors/"],
+        ["House Robber", "https://leetcode.com/problems/house-robber/"],
+        ["Hard", ""],
+        ["Max Value of Equation", "https://leetcode.com/problems/max-value-of-equation/"],
+        ["First Missing Positive", "https://leetcode.com/problems/first-missing-positive/"],
+        ["Good Array", "https://leetcode.com/problems/check-if-it-is-a-good-array/"]
+      ],
+      "Searching": [
+        ["Easy", ""],
+        ["Square Root", "https://leetcode.com/problems/sqrtx/"],
+        ["Guess Number Higher or Lower", "https://leetcode.com/problems/guess-number-higher-or-lower/"],
+        ["First Bad Version", "https://leetcode.com/problems/first-bad-version/"],
+        ["Two Sum II - Input array is sorted", "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"],
+        ["Valid Perfect Square", "https://leetcode.com/problems/valid-perfect-square/"],
+        ["Arranging Coins(Easy)", "https://leetcode.com/problems/arranging-coins/"],
+        ["Find Smallest Letter Greater Than Target", "https://leetcode.com/problems/find-smallest-letter-greater-than-target/"],
+        ["Kth Missing Positive Number", "https://leetcode.com/problems/kth-missing-positive-number/"],
+        ["Search Insert Position", "https://leetcode.com/problems/search-insert-position/"],
+        ["Peak Index in a Mountain Array", "https://leetcode.com/problems/peak-index-in-a-mountain-array/"],
+        ["Count Negative Numbers in a Sorted Matrix", "https://leetcode.com/problems/count-negative-numbers-in-a-sorted-matrix/"],
+        ["Intersection of Two Arrays", "https://leetcode.com/problems/intersection-of-two-arrays/"],
+        ["Intersection of Two Arrays II", "https://leetcode.com/problems/intersection-of-two-arrays-ii/"],
+        ["Fair Candy Swap", "https://leetcode.com/problems/fair-candy-swap/"],
+        ["Check If N and Its Double Exist", "https://leetcode.com/problems/check-if-n-and-its-double-exist/"],
+        ["Special Array With X Elements Greater Than or Equal X", "https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/"],
+        ["Binary Search", "https://leetcode.com/problems/binary-search/"],
+        ["Medium", ""],
+        ["Find First and Last Position of Element in Sorted Array", "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"],
+        ["Single Element in a Sorted Array", "https://leetcode.com/problems/single-element-in-a-sorted-array/"],
+        ["Search in Rotated Sorted Array", "https://leetcode.com/problems/search-in-rotated-sorted-array/"],
+        ["Search in Rotated Sorted Array II", "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/"],
+        ["Find Minimum in Rotated Sorted Array", "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"],
+        ["Find Peak Element", "https://leetcode.com/problems/find-peak-element/"],
+        ["Find Right Interval", "https://leetcode.com/problems/find-right-interval/"],
+        ["Reach a Number", "https://leetcode.com/problems/reach-a-number/"],
+        ["Maximum Value at a Given Index in a Bounded Array", "https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/"],
+        ["Koko Eating Bananas", "https://leetcode.com/problems/koko-eating-bananas/"],
+        ["Minimum Absolute Sum Difference", "https://leetcode.com/problems/minimum-absolute-sum-difference/"],
+        ["Search a 2D Matrix", "https://leetcode.com/problems/search-a-2d-matrix/"],
+        ["Find a Peak Element II", "https://leetcode.com/problems/find-a-peak-element-ii/"],
+        ["Frequency of the Most Frequent Element", "https://leetcode.com/problems/frequency-of-the-most-frequent-element/"],
+        ["Find the Duplicate Number", "https://leetcode.com/problems/find-the-duplicate-number/"],
+        ["Capacity To Ship Packages Within D Days", "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"],
+        ["4 Sum", "https://leetcode.com/problems/4sum/"],
+        ["Hard", ""],
+        ["Median of Two Sorted Arrays", "https://leetcode.com/problems/median-of-two-sorted-arrays/"],
+        ["Find Minimum in Rotated Sorted Array II", "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/"],
+        ["Aggressive cows", "https://www.geeksforgeeks.org/aggressive-cows-dynamic-programming-approach/"],
+        ["Book allocation", "https://www.geeksforgeeks.org/allocate-minimum-number-pages/"],
+        ["Split Array Largest Sum", "https://leetcode.com/problems/split-array-largest-sum/"],
+        ["Find in Mountain Array", "https://leetcode.com/problems/find-in-mountain-array/"],
+        ["Count smaller number after Self", "https://leetcode.com/problems/count-of-smaller-numbers-after-self/"],
+        ["Divide Chocolate Problem", "https://leetcode.com/problems/split-array-largest-sum/"]
+      ],
+      "Sorting": [
+        ["Easy", ""],
+        ["Merge Sorted Array", "https://leetcode.com/problems/merge-sorted-array/"],
+        ["Majority Element", "https://leetcode.com/problems/majority-element/"],
+        ["Contains Duplicate", "https://leetcode.com/problems/contains-duplicate/"],
+        ["Missing Number", "https://leetcode.com/problems/missing-number/"],
+        ["Intersection of Two Arrays", "https://leetcode.com/problems/intersection-of-two-arrays/"],
+        ["Intersection of Two Arrays II", "https://leetcode.com/problems/intersection-of-two-arrays-ii/"],
+        ["Third Maximum Number", "https://leetcode.com/problems/third-maximum-number/"],
+        ["Assign Cookies", "https://leetcode.com/problems/assign-cookies/"],
+        ["Array Partition I", "https://leetcode.com/problems/array-partition/"],
+        ["Maximum Product of Three Numbers", "https://leetcode.com/problems/maximum-product-of-three-numbers/"],
+        ["Sort Array By Parity", "https://leetcode.com/problems/sort-array-by-parity/"],
+        ["Sort Array By Parity II", "https://leetcode.com/problems/sort-array-by-parity-ii/"],
+        ["Largest Perimeter Triangle", "https://leetcode.com/problems/largest-perimeter-triangle/"],
+        ["Squares of a Sorted Array", "https://leetcode.com/problems/squares-of-a-sorted-array/"],
+        ["Matrix Cells in Distance Order", "https://leetcode.com/problems/matrix-cells-in-distance-order/"],
+        ["Height Checker", "https://leetcode.com/problems/height-checker/"],
+        ["Relative Sort Array", "https://leetcode.com/problems/relative-sort-array/"],
+        ["Minimum Absolute Difference", "https://leetcode.com/problems/minimum-absolute-difference/"],
+        ["Rank Transform of an Array", "https://leetcode.com/problems/rank-transform-of-an-array/"],
+        ["Sort Integers by The Number of 1 Bits", "https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/"],
+        ["How Many Numbers Are Smaller Than the Current Number", "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/"],
+        ["Maximum Product of Two Elements in an Array", "https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/"],
+        ["Average Salary Excluding the Minimum and Maximum Salary", "https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/"],
+        ["Make Two Arrays Equal by Reversing Sub-arrays", "https://leetcode.com/problems/make-two-arrays-equal-by-reversing-sub-arrays/"],
+        ["Can Make Arithmetic Progression From Sequence", "https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/"],
+        ["Sort Array by Increasing Frequency", "https://leetcode.com/problems/sort-array-by-increasing-frequency/"],
+        ["Special Array With X Elements Greater Than or Equal X", "https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/"],
+        ["Find all numbers disappeared in an array", "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/"],
+        ["Set Mismatch", "https://leetcode.com/problems/set-mismatch/"],
+        ["2Sum", "https://leetcode.com/problems/two-sum/"],
+        ["Medium", ""],
+        ["3Sum", "https://leetcode.com/problems/3sum/"],
+        ["3Sum Closest", "https://leetcode.com/problems/3sum-closest/"],
+        ["4Sum", "https://leetcode.com/problems/4sum/"],
+        ["Group Anagrams", "https://leetcode.com/problems/group-anagrams/"],
+        ["Merge Intervals", "https://leetcode.com/problems/merge-intervals/"],
+        ["Sort Colors", "https://leetcode.com/problems/sort-colors/"],
+        ["Insertion Sort List", "https://leetcode.com/problems/insertion-sort-list/"],
+        ["Sort List", "https://leetcode.com/problems/sort-list/"],
+        ["Largest Number", "https://leetcode.com/problems/largest-number/"],
+        ["Kth Largest Element in an Array", "https://leetcode.com/problems/kth-largest-element-in-an-array/"],
+        ["Find the Duplicate Number", "https://leetcode.com/problems/find-the-duplicate-number/"],
+        ["Find all Duplicates in an array", "https://leetcode.com/problems/find-all-duplicates-in-an-array/"],
+        ["Hard", ""],
+        ["First missing Positive", "https://leetcode.com/problems/first-missing-positive/"]
+      ],
+       "Strings": [
+        ["Easy", ""],
+        ["Defanging an Ip address", "https://leetcode.com/problems/defanging-an-ip-address/"],
+        ["Shuffle String", "https://leetcode.com/problems/shuffle-string/"],
+        ["Goal Parser Interpretation", "https://leetcode.com/problems/goal-parser-interpretation/"],
+        ["Count Items Matching a rule", "https://leetcode.com/problems/count-items-matching-a-rule/"],
+        ["Sorting the Sentence", "https://leetcode.com/problems/sorting-the-sentence/"],
+        ["Check if two strings are equivalent", "https://leetcode.com/problems/check-if-two-string-arrays-are-equivalent/"],
+        ["To Lower Case", "https://leetcode.com/problems/to-lower-case/"],
+        ["Determine if string halves are alike", "https://leetcode.com/problems/determine-if-string-halves-are-alike/"],
+        ["Decrypt String from Alphabet to Integer Mapping", "https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/"],
+        ["Number of Strings That Appear as Substrings in Word", "https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/"],
+        ["Robot Return to Origin", "https://leetcode.com/problems/robot-return-to-origin/"],
+        ["Reverse Words in a String III", "https://leetcode.com/problems/reverse-words-in-a-string-iii/"],
+        ["Excel Sheet Column Title", "https://leetcode.com/problems/excel-sheet-column-title/"],
+        ["Implement strStr()", "https://leetcode.com/problems/implement-strstr/"],
+        ["Long Pressed Name", "https://leetcode.com/problems/long-pressed-name/"],
+        ["Valid Palindrome", "https://leetcode.com/problems/valid-palindrome/"],
+        ["Valid Palindrome II", "https://leetcode.com/problems/valid-palindrome-ii/"],
+        ["Longest Common Prefix", "https://leetcode.com/problems/longest-common-prefix/"],
+        ["Maximum Repeating Substring", "https://leetcode.com/problems/maximum-repeating-substring/"],
+        ["Check if Binary String Has at Most One Segment of Ones", "https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/"],
+        ["Merge Strings Alternately", "https://leetcode.com/problems/merge-strings-alternately/"],
+        ["Reverse Prefix of Word", "https://leetcode.com/problems/reverse-prefix-of-word/"],
+        ["Roman to Integer", "https://leetcode.com/problems/roman-to-integer/"],
+        ["Valid Parentheses", "https://leetcode.com/problems/valid-parentheses/"],
+        ["Length of last word", "https://leetcode.com/problems/length-of-last-word/"],
+        ["Medium", ""],
+        ["Jump Game VII", "https://leetcode.com/problems/jump-game-vii/"],
+        ["Split Two Strings to Make Palindrome", "https://leetcode.com/problems/split-two-strings-to-make-palindrome/"],
+        ["Number of Ways to Split a String", "https://leetcode.com/problems/number-of-ways-to-split-a-string/"],
+        ["Sentence Similarity III", "https://leetcode.com/problems/sentence-similarity-iii/"],
+        ["Repeated String Match", "https://leetcode.com/problems/repeated-string-match/"],
+        ["Next Greater Element III", "https://leetcode.com/problems/next-greater-element-iii/"],
+        ["Maximum Number of Removable Characters", "https://leetcode.com/problems/maximum-number-of-removable-characters/"],
+        ["Swap Adjacent in LR String", "https://leetcode.com/problems/swap-adjacent-in-lr-string/"],
+        ["Multiply Strings", "https://leetcode.com/problems/multiply-strings/"],
+        ["Basic Calculator II", "https://leetcode.com/problems/basic-calculator-ii/"],
+        ["Minimum Length of String After Deleting Similar Ends", "https://leetcode.com/problems/minimum-length-of-string-after-deleting-similar-ends/"],
+        ["Number of Substrings With Only 1s", "https://leetcode.com/problems/number-of-substrings-with-only-1s/"],
+        ["Count Number of Homogenous Substrings", "https://leetcode.com/problems/count-number-of-homogenous-substrings/"],
+        ["Get Equal Substrings Within Budget", "https://leetcode.com/problems/get-equal-substrings-within-budget/"],
+        ["Shifting Letters", "https://leetcode.com/problems/shifting-letters/"],
+        ["Minimum Time Difference", "https://leetcode.com/problems/minimum-time-difference/"],
+        ["Find Kth Bit in Nth Binary String", "https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/"],
+        ["Camelcase Matching", "https://leetcode.com/problems/camelcase-matching/"],
+        ["Print Words Vertically", "https://leetcode.com/problems/print-words-vertically/"],
+        ["Hard", ""],
+        ["Valid Number", "https://leetcode.com/problems/valid-number/"],
+        ["Regular Expression Matching", "https://leetcode.com/problems/regular-expression-matching/"],
+        ["Last Substring in Lexicographical Order", "https://leetcode.com/problems/last-substring-in-lexicographical-order/"],
+        ["Basic Calculator", "https://leetcode.com/problems/basic-calculator/"],
+        ["Minimum Number of Operations to Make String Sorted", "https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/"],
+        ["Check If String Is Transformable With Substring Sort Operations", "https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/"],
+        ["Orderly Queue", "https://leetcode.com/problems/orderly-queue/"],
+        ["Special Binary String", "https://leetcode.com/problems/special-binary-string/"]
+      ],
+       "Patterns": [
+       
+        ["Pattern Assignment Link", "https://github.com/kunal-kushwaha/DSA-Bootcamp-Java/blob/main/assignments/09-patterns.md"]
+      ],
+      "Recursion": [
+  ["Easy", ""],
+  ["Sum Triangle from Array", "#"],
+  ["Maximum and Minimum value in an array", "#"],
+  ["Binary Search using recursion", "https://leetcode.com/problems/binary-search/"],
+  ["First Uppercase Letter in a String", "#"],
+  ["Reverse String", "https://leetcode.com/problems/reverse-string/"],
+  ["Print 1 To N Without Loop", "#"],
+  ["Fibonacci Number", "https://leetcode.com/problems/fibonacci-number/"],
+  ["Special Fibonacci", "#"],
+  ["Length of string using Recursion", "#"],
+  ["Geek-onacci Number", "#"],
+  ["Recursive Bubble Sort", "#"],
+  ["Recursive Insertion Sort", "#"],
+  ["Sum of digit of a number using Recursion", "#"],
+  ["Product of two numbers using Recursion", "#"],
+  ["Check Prime or not", "#"],
+  ["Sum of Natural numbers using Recursion", "#"],
+  ["Power of Two", "https://leetcode.com/problems/power-of-two/"],
+  ["Power of Three", "https://leetcode.com/problems/power-of-three/"],
+  ["Power of Four", "https://leetcode.com/problems/power-of-four/"],
+  ["a ^ x Recursive function", "#"],
+  ["Factorial using Recursion", "#"],
+  ["Check array is sorted", "#"],
+  ["Reduce Number to Zero", "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/"],
+  ["Balanced parentheses (no stack)", "#"],
+  ["Remove consecutive duplicate characters", "#"],
+  ["Palindromic partitions", "#"],
+  ["Power Set of string (Lexicographic)", "#"],
+
+  ["Medium", ""],
+  ["Combination Sum", "https://leetcode.com/problems/combination-sum/"],
+  ["Word Search", "https://leetcode.com/problems/word-search/"],
+  ["Target Sum", "https://leetcode.com/problems/target-sum/"],
+  ["Find Kth Bit in Nth Binary String", "https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/"],
+  ["K-th Symbol in Grammar", "https://leetcode.com/problems/k-th-symbol-in-grammar/"],
+  ["Count Good Numbers", "https://leetcode.com/problems/count-good-numbers/"],
+  ["N Digit numbers in increasing order", "#"],
+  ["Pow(x, n)", "https://leetcode.com/problems/powx-n/"],
+  ["Minimum Non-Zero Product", "https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/"],
+  ["Handshakes", "#"],
+  ["Divisible Subset", "#"],
+  ["Perfect Squares", "https://leetcode.com/problems/perfect-squares/"],
+  ["Decode String", "https://leetcode.com/problems/decode-string/"],
+  ["Winner of Circular Game", "https://leetcode.com/problems/find-the-winner-of-the-circular-game/"],
+  ["Add Parentheses Ways", "https://leetcode.com/problems/different-ways-to-add-parentheses/"],
+  ["Letter Combinations", "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"],
+  ["Predict the Winner", "https://leetcode.com/problems/predict-the-winner/"],
+  ["Gray Code", "#"],
+  ["Combination Sum II", "https://leetcode.com/problems/combination-sum-ii/"],
+  ["Combination Sum III", "https://leetcode.com/problems/combination-sum-iii/"],
+  ["Sudoku Solver", "https://leetcode.com/problems/sudoku-solver/"],
+  ["Letter Tile Possibilities", "https://leetcode.com/problems/letter-tile-possibilities/"],
+  ["All Paths Source to Target", "https://leetcode.com/problems/all-paths-from-source-to-target/"],
+  ["Sort Stack", "#"],
+  ["Reverse Stack", "#"],
+  ["Beautiful Arrangement", "https://leetcode.com/problems/beautiful-arrangement/"],
+  ["LCA Binary Tree", "#"],
+  ["Prime after P with sum S", "#"],
+  ["Max Gold Path", "https://leetcode.com/problems/path-with-maximum-gold/"],
+  ["Longest Route with Hurdles", "#"],
+  ["Tug of War", "#"],
+  ["Rat in Maze", "#"],
+  ["Reorder List", "https://leetcode.com/problems/reorder-list/"],
+
+  ["Hard", ""],
+  ["Parsing Boolean Expression", "https://leetcode.com/problems/parsing-a-boolean-expression/"],
+  ["Special Binary String", "https://leetcode.com/problems/special-binary-string/"],
+  ["Permutation Sequence", "https://leetcode.com/problems/permutation-sequence/"],
+  ["Next Happy Number", "#"],
+  ["Basic Calculator", "https://leetcode.com/problems/basic-calculator/"],
+  ["Integer to English Words", "https://leetcode.com/problems/integer-to-english-words/"],
+  ["Maximize Nice Divisors", "https://leetcode.com/problems/maximize-number-of-nice-divisors/"],
+  ["N Queens", "https://leetcode.com/problems/n-queens/"],
+  ["N Queens II", "https://leetcode.com/problems/n-queens-ii/"],
+  ["Word Break II", "https://leetcode.com/problems/word-break-ii/"],
+  ["Unique Paths III", "https://leetcode.com/problems/unique-paths-iii/"],
+  ["Shortest Safe Route", "#"],
+  ["Steps to Destination", "#"],
+  ["Hamiltonian Cycle", "#"],
+  ["M Coloring Problem", "#"],
+  ["Knight's Tour", "#"],
+  ["Max Number by K Swaps", "#"],
+  ["Concatenated Words", "https://leetcode.com/problems/concatenated-words/"]
+],
+"Bit Manipulation": [
+  ["Easy", ""],
+  ["Add Binary", "https://leetcode.com/problems/add-binary/"],
+  ["Single Number", "https://leetcode.com/problems/single-number/"],
+  ["Reverse Bits", "https://leetcode.com/problems/reverse-bits/"],
+  ["Number of 1 Bits", "https://leetcode.com/problems/number-of-1-bits/"],
+  ["Counting Bits", "https://leetcode.com/problems/counting-bits/"],
+  ["Binary Watch", "https://leetcode.com/problems/binary-watch/"],
+  ["Hamming Distance", "https://leetcode.com/problems/hamming-distance/"],
+  ["Number Complement", "https://leetcode.com/problems/number-complement/"],
+  ["Set Mismatch", "https://leetcode.com/problems/set-mismatch/"],
+  ["Binary Number with Alternating Bits", "https://leetcode.com/problems/binary-number-with-alternating-bits/"],
+  ["Prime Number of Set Bits in Binary Representation", "https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/"],
+  ["Binary Gap", "https://leetcode.com/problems/binary-gap/"],
+  ["Number of Steps to Reduce a Number to Zero", "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/"],
+  ["Sort Integers by The Number of 1 Bits", "https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/"],
+  ["XOR Operation in an Array", "https://leetcode.com/problems/xor-operation-in-an-array/"],
+  ["Count the Number of Consistent Strings", "https://leetcode.com/problems/count-the-number-of-consistent-strings/"],
+  ["Decode XORed Array", "https://leetcode.com/problems/decode-xored-array/"],
+  ["Sum of All Subset XOR Totals", "https://leetcode.com/problems/sum-of-all-subset-xor-totals/"],
+  ["Longest Nice Substring", "https://leetcode.com/problems/longest-nice-substring/"],
+
+  ["Medium", ""],
+  ["Subsets", "https://leetcode.com/problems/subsets/"],
+  ["Subsets II", "https://leetcode.com/problems/subsets-ii/"],
+  ["Single Number II", "https://leetcode.com/problems/single-number-ii/"],
+  ["Divide Two Integers", "https://leetcode.com/problems/divide-two-integers/"],
+  ["Gray Code", "https://leetcode.com/problems/gray-code/"],
+  ["Repeated DNA Sequences", "https://leetcode.com/problems/repeated-dna-sequences/"],
+
+  ["Hard", ""],
+  ["Minimum Number of Flips to Convert Binary Matrix to Zero Matrix", "https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/"],
+  ["Minimum Cost to Connect Two Groups of Points", "https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/"],
+  ["Find XOR Sum of All Pairs Bitwise AND", "https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/"]
+],
+"Math": [
+  ["Easy", ""],
+  ["Roman to Integer", "https://leetcode.com/problems/roman-to-integer/"],
+  ["Happy Number", "https://leetcode.com/problems/happy-number/"],
+  ["Armstrong Numbers", "#"],
+  ["Power of Four", "https://leetcode.com/problems/power-of-four/"],
+  ["Factorial", "#"],
+  ["Excel Sheet Column Title", "https://leetcode.com/problems/excel-sheet-column-title/"],
+  ["Maximum Product of Three Numbers", "https://leetcode.com/problems/maximum-product-of-three-numbers/"],
+  ["Climbing Stairs", "https://leetcode.com/problems/climbing-stairs/"],
+  ["Self Dividing Numbers", "https://leetcode.com/problems/self-dividing-numbers/"],
+  ["Add Binary", "https://leetcode.com/problems/add-binary/"],
+  ["Power of Two", "https://leetcode.com/problems/power-of-two/"],
+
+  ["Medium", ""],
+  ["Integer to Roman", "https://leetcode.com/problems/integer-to-roman/"],
+  ["Unique Paths", "https://leetcode.com/problems/unique-paths/"],
+  ["Gray Code", "https://leetcode.com/problems/gray-code/"],
+  ["Perfect Squares", "https://leetcode.com/problems/perfect-squares/"],
+  ["Next Greater Element III", "https://leetcode.com/problems/next-greater-element-iii/"],
+  ["Angle Between Hands of a Clock", "https://leetcode.com/problems/angle-between-hands-of-a-clock/"],
+  ["String to Integer (atoi)", "https://leetcode.com/problems/string-to-integer-atoi/"],
+  ["The kth Factor of n", "https://leetcode.com/problems/the-kth-factor-of-n/"],
+  ["Queries on Number of Points Inside a Circle", "https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/"],
+  ["Product of Array Except Self", "https://leetcode.com/problems/product-of-array-except-self/"],
+  ["Multiply Strings", "https://leetcode.com/problems/multiply-strings/"],
+  ["Encode and Decode TinyURL", "https://leetcode.com/problems/encode-and-decode-tinyurl/"],
+  ["Integer Break", "https://leetcode.com/problems/integer-break/"],
+
+  ["Hard", ""],
+  ["Permutation Sequence", "https://leetcode.com/problems/permutation-sequence/"],
+  ["Basic Calculator", "https://leetcode.com/problems/basic-calculator/"],
+  ["Max Points on a Line", "https://leetcode.com/problems/max-points-on-a-line/"],
+  ["Number of Digit One", "https://leetcode.com/problems/number-of-digit-one/"]
+],
+"OOPs": [
+  ["Easy", ""],
+  ["Inheritance I", "https://www.hackerrank.com/challenges/java-inheritance-1/problem"],
+  ["Inheritance II", "https://www.hackerrank.com/challenges/java-inheritance-2/problem"],
+  ["Java Abstract class", "https://www.hackerrank.com/challenges/java-abstract-class/problem"],
+  ["Interface", "https://www.hackerrank.com/challenges/java-interface/problem"],
+  ["Method Overriding I", "https://www.hackerrank.com/challenges/java-method-overriding/problem"],
+  ["Method Overriding II (Use super keyword)", "https://www.hackerrank.com/challenges/java-method-overriding-2-super-keyword/problem"],
+  ["Java instanceof keyword", "https://www.hackerrank.com/challenges/java-instanceof-keyword/problem"],
+  ["Java Iterator", "https://www.hackerrank.com/challenges/java-iterator/problem"],
+  ["Kunal Kushwaha – OOP Assignment", "https://github.com/kunal-kushwaha/DSA-Bootcamp-Java/blob/main/assignments/14-oop.md"]
+
+],
+"Linked List": [
+  ["Easy", ""],
+  ["Convert Binary Number in a Linked List to Integer", "https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/"],
+  ["Reverse Linked List", "https://leetcode.com/problems/reverse-linked-list/"],
+  ["Middle of the Linked List", "https://leetcode.com/problems/middle-of-the-linked-list/"],
+  ["Merge Two Sorted Lists", "https://leetcode.com/problems/merge-two-sorted-lists/"],
+  ["Delete Node in a Linked List", "https://leetcode.com/problems/delete-node-in-a-linked-list/"],
+  ["Palindrome Linked List (Snapdeal)", "https://leetcode.com/problems/palindrome-linked-list/"],
+  ["Intersection of Two Linked Lists", "https://leetcode.com/problems/intersection-of-two-linked-lists/"],
+  ["Linked List Cycle (Samsung)", "https://leetcode.com/problems/linked-list-cycle/"],
+  ["Remove Duplicates from Sorted List", "https://leetcode.com/problems/remove-duplicates-from-sorted-list/"],
+  ["Find All Numbers Disappeared in an Array", "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/"],
+  ["Remove Linked List Elements", "https://leetcode.com/problems/remove-linked-list-elements/"],
+
+  ["Medium", ""],
+  ["Design Twitter", "https://leetcode.com/problems/design-twitter/"],
+  ["Design Linked List", "https://leetcode.com/problems/design-linked-list/"],
+  ["Reverse Linked List II", "https://leetcode.com/problems/reverse-linked-list-ii/"],
+  ["Reorder List", "https://leetcode.com/problems/reorder-list/"],
+  ["Remove Nth Node From End of List (HSBC)", "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"],
+  ["Swapping Nodes in a Linked List", "https://leetcode.com/problems/swapping-nodes-in-a-linked-list/"],
+  ["Add Two Numbers (TCS, Amazon, Microsoft, Facebook, Qualcomm)", "https://leetcode.com/problems/add-two-numbers/"],
+  ["Add Two Numbers II", "https://leetcode.com/problems/add-two-numbers-ii/"],
+  ["Linked List Cycle II", "https://leetcode.com/problems/linked-list-cycle-ii/"],
+  ["Flatten a Multilevel Doubly Linked List (Amazon)", "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/"],
+  ["Rotate List (Microsoft)", "https://leetcode.com/problems/rotate-list/"],
+  ["Copy List with Random Pointer", "https://leetcode.com/problems/copy-list-with-random-pointer/"],
+  ["LRU Cache", "https://leetcode.com/problems/lru-cache/"],
+  ["Remove Duplicates from Sorted List II (Amex)", "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/"],
+  ["Design Browser History", "https://leetcode.com/problems/design-browser-history/"],
+  ["Partition List", "https://leetcode.com/problems/partition-list/"],
+  ["Find First Node of Loop in a Linked List (GFG)", "https://www.geeksforgeeks.org/find-first-node-of-loop-in-a-linked-list/"],
+  ["Swap Nodes in Pairs", "https://leetcode.com/problems/swap-nodes-in-pairs/"],
+  ["Remove Zero Sum Consecutive Nodes from Linked List", "https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/"],
+  ["Insertion Sort List", "https://leetcode.com/problems/insertion-sort-list/"],
+  ["Reverse Nodes in Even Length Groups", "https://leetcode.com/problems/reverse-nodes-in-even-length-groups/"],
+  ["Linked List Random Node", "https://leetcode.com/problems/linked-list-random-node/"],
+  ["Sort List", "https://leetcode.com/problems/sort-list/"],
+  ["Merge In Between Linked Lists", "https://leetcode.com/problems/merge-in-between-linked-lists/"],
+  ["Delete the Middle Node of a Linked List", "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/"],
+  ["Next Greater Node In Linked List", "https://leetcode.com/problems/next-greater-node-in-linked-list/"],
+  ["Odd Even Linked List", "https://leetcode.com/problems/odd-even-linked-list/"],
+  ["Split Linked List in Parts", "https://leetcode.com/problems/split-linked-list-in-parts/"],
+  ["Find the Minimum and Maximum Number of Nodes Between Critical Points", "https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/"],
+
+  ["Hard", ""],
+  ["Reverse Nodes in k-Group", "https://leetcode.com/problems/reverse-nodes-in-k-group/"],
+  ["LFU Cache (Google)", "https://leetcode.com/problems/lfu-cache/"],
+  ["Merge k Sorted Lists", "https://leetcode.com/problems/merge-k-sorted-lists/"],
+  ["Clone a Linked List with Next and Random Pointer (GFG, Google, Flipkart)", "https://www.geeksforgeeks.org/clone-linked-list-next-random-pointer/"],
+  ["All O'one Data Structure", "https://leetcode.com/problems/all-oone-data-structure/"],
+  ["Design Skiplist", "https://leetcode.com/problems/design-skiplist/"]
+],
+"Stack and Queue": [
+  ["Easy", ""],
+  ["Next Greater Element I", "https://leetcode.com/problems/next-greater-element-i/"],
+  ["Valid Parentheses", "https://leetcode.com/problems/valid-parentheses/"],
+  ["Min Stack", "https://leetcode.com/problems/min-stack/"],
+  ["Remove Outermost Parentheses", "https://leetcode.com/problems/remove-outermost-parentheses/"],
+  ["Remove All Adjacent Duplicates In String", "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/"],
+  ["Number of Recent Calls", "https://leetcode.com/problems/number-of-recent-calls/"],
+  ["Reverse First K elements of Queue", "https://www.geeksforgeeks.org/reverse-first-k-elements-queue/"],
+  ["Delete Middle Element of a Stack", "https://www.geeksforgeeks.org/delete-middle-element-stack/"],
+  ["Inorder Traversal (Iterative)", "https://www.geeksforgeeks.org/inorder-tree-traversal-without-recursion/"],
+  ["Preorder Traversal (Iterative)", "https://www.geeksforgeeks.org/iterative-preorder-traversal/"],
+  ["Flood Fill", "https://leetcode.com/problems/flood-fill/"],
+  ["Implement Queue using Stacks", "https://leetcode.com/problems/implement-queue-using-stacks/"],
+
+  ["Medium", ""],
+  ["Design a Stack With Increment Operation", "https://leetcode.com/problems/design-a-stack-with-increment-operation/"],
+  ["Minimum Add to Make Parentheses Valid", "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"],
+  ["Decode String", "https://leetcode.com/problems/decode-string/"],
+  ["Asteroid Collision", "https://leetcode.com/problems/asteroid-collision/"],
+  ["132 Pattern", "https://leetcode.com/problems/132-pattern/"],
+  ["Design Circular Queue", "https://leetcode.com/problems/design-circular-queue/"],
+  ["Find the Most Competitive Subsequence", "https://leetcode.com/problems/find-the-most-competitive-subsequence/"],
+  ["Design Front Middle Back Queue", "https://leetcode.com/problems/design-front-middle-back-queue/"],
+  ["Circular Tour (Amex, Amazon)", "https://www.geeksforgeeks.org/circular-tour/"],
+  ["Task Scheduler", "https://leetcode.com/problems/task-scheduler/"],
+  ["Stock Span Problem", "https://www.geeksforgeeks.org/the-stock-span-problem/"],
+  ["Max Rectangle", "https://www.geeksforgeeks.org/maximum-size-rectangle-binary-sub-matrix-1s/"],
+  ["The Celebrity Problem (Google)", "https://www.geeksforgeeks.org/the-celebrity-problem/"],
+  ["Maximum Rectangular Area in a Histogram", "https://www.geeksforgeeks.org/largest-rectangle-under-histogram/"],
+  ["Binary Tree Right Side View", "https://leetcode.com/problems/binary-tree-right-side-view/"],
+  ["Snake and Ladders", "https://leetcode.com/problems/snakes-and-ladders/"],
+
+  ["Hard", ""],
+  ["Longest Valid Parentheses", "https://leetcode.com/problems/longest-valid-parentheses/"],
+  ["Sliding Window Maximum", "https://leetcode.com/problems/sliding-window-maximum/"],
+  ["Brace Expansion II", "https://leetcode.com/problems/brace-expansion-ii/"],
+  ["Card Rotation", "https://www.geeksforgeeks.org/card-rotation-problem/"],
+  ["Minimum Steps to Reach Target by a Knight", "https://www.geeksforgeeks.org/minimum-steps-reach-target-knight/"],
+  ["Count Number of Islands", "https://leetcode.com/problems/number-of-islands/"]
+],
+"Tree": [
+  ["Easy", ""],
+  ["Binary Tree Inorder Traversal", "https://leetcode.com/problems/binary-tree-inorder-traversal/"],
+  ["Same Tree", "https://leetcode.com/problems/same-tree/"],
+  ["Symmetric Tree", "https://leetcode.com/problems/symmetric-tree/"],
+  ["Maximum Depth of Binary Tree", "https://leetcode.com/problems/maximum-depth-of-binary-tree/"],
+  ["Convert Sorted Array to Binary Search Tree", "https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/"],
+  ["Balanced Binary Tree", "https://leetcode.com/problems/balanced-binary-tree/"],
+  ["Minimum Depth of Binary Tree", "https://leetcode.com/problems/minimum-depth-of-binary-tree/"],
+  ["Path Sum", "https://leetcode.com/problems/path-sum/"],
+  ["Binary Tree Preorder Traversal", "https://leetcode.com/problems/binary-tree-preorder-traversal/"],
+  ["Binary Tree Postorder Traversal", "https://leetcode.com/problems/binary-tree-postorder-traversal/"],
+  ["Invert Binary Tree", "https://leetcode.com/problems/invert-binary-tree/"],
+  ["Binary Tree Paths", "https://leetcode.com/problems/binary-tree-paths/"],
+  ["Sum of Left Leaves", "https://leetcode.com/problems/sum-of-left-leaves/"],
+  ["Find Mode in Binary Search Tree", "https://leetcode.com/problems/find-mode-in-binary-search-tree/"],
+  ["Minimum Absolute Difference in BST", "https://leetcode.com/problems/minimum-absolute-difference-in-bst/"],
+  ["Diameter of Binary Tree", "https://leetcode.com/problems/diameter-of-binary-tree/"],
+
+  ["Medium", ""],
+  ["Validate Binary Search Tree", "https://leetcode.com/problems/validate-binary-search-tree/"],
+  ["All Nodes Distance K in Binary Tree", "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"],
+  ["Validate Binary Tree Nodes", "https://leetcode.com/problems/validate-binary-tree-nodes/"],
+  ["Longest Univalue Path", "https://leetcode.com/problems/longest-univalue-path/"],
+  ["Closest Nodes Queries in a Binary Search Tree", "https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/"],
+  ["Maximum Width of Binary Tree", "https://leetcode.com/problems/maximum-width-of-binary-tree/"],
+  ["Linked List in Binary Tree", "https://leetcode.com/problems/linked-list-in-binary-tree/"],
+  ["Operations on Tree", "https://leetcode.com/problems/operations-on-tree/"],
+  ["Verify Preorder Serialization of a Binary Tree", "https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/"],
+  ["Kth Largest Sum in a Binary Tree", "https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/"],
+  ["Count Nodes With the Highest Score", "https://leetcode.com/problems/count-nodes-with-the-highest-score/"],
+  ["Path Sum III", "https://leetcode.com/problems/path-sum-iii/"],
+  ["Maximum Product of Splitted Binary Tree", "https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/"],
+  ["Most Profitable Path in a Tree", "https://leetcode.com/problems/most-profitable-path-in-a-tree/"],
+  ["Step-By-Step Directions From a Binary Tree Node to Another", "https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/"],
+  ["Logical OR of Two Binary Grids Represented as Quad-Trees", "https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/"],
+  ["Flip Binary Tree To Match Preorder Traversal", "https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/"],
+
+  ["Hard", ""],
+  ["Kth Ancestor of a Tree Node", "https://leetcode.com/problems/kth-ancestor-of-a-tree-node/"],
+  ["Difference Between Maximum and Minimum Price Sum", "https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/"],
+  ["Merge BSTs to Create Single BST", "https://leetcode.com/problems/merge-bsts-to-create-single-bst/"],
+  ["Frog Position After T Seconds", "https://leetcode.com/problems/frog-position-after-t-seconds/"],
+  ["Height of Binary Tree After Subtree Removal Queries", "https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/"],
+  ["Collect Coins in a Tree", "https://leetcode.com/problems/collect-coins-in-a-tree/"],
+  ["Binary Tree Maximum Path Sum", "https://leetcode.com/problems/binary-tree-maximum-path-sum/"],
+  ["Tree of Coprimes", "https://leetcode.com/problems/tree-of-coprimes/"],
+  ["Maximum Sum BST in Binary Tree", "https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/"],
+  ["Minimize the Total Price of the Trips", "https://leetcode.com/problems/minimize-the-total-price-of-the-trips/"],
+  ["Number Of Ways To Reconstruct A Tree", "https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/"],
+  ["Smallest Missing Genetic Value in Each Subtree", "https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/"],
+  ["Vertical Order Traversal of a Binary Tree", "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"],
+  ["Binary Tree Cameras", "https://leetcode.com/problems/binary-tree-cameras/"],
+  ["Number of Ways to Reorder Array to Get Same BST", "https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/"],
+  ["Count Number of Possible Root Nodes", "https://leetcode.com/problems/count-number-of-possible-root-nodes/"],
+  ["Count Ways to Build Rooms in an Ant Colony", "https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/"],
+  ["Minimum Score After Removals on a Tree", "https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/"],
+  ["Create Components With Same Value", "https://leetcode.com/problems/create-components-with-same-value/"],
+  ["Serialize and Deserialize Binary Tree", "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"],
+  ["Longest Path With Different Adjacent Characters", "https://leetcode.com/problems/longest-path-with-different-adjacent-characters/"]
+]
+ };
+
+const topicsContainer = document.getElementById("topicsContainer");
+let totalCheckboxes = 0;
+let checkedCheckboxes = 0;
+let currentlyOpenCard = null; // Track the currently open card
+
+topicsInOrder.forEach((topic, i) => {
+  const card = document.createElement("div");
+  card.className = "topic-card";
+  
+  const title = document.createElement("h2");
+  title.textContent = `🌸 ${topic}`;
+  
+  const progress = document.createElement("div");
+  progress.className = "progress-container";
+  const bar = document.createElement("div");
+  bar.className = "progress-bar";
+  progress.appendChild(bar);
+  
+  const content = document.createElement("div");
+  content.className = "topic-content";
+  
+  card.appendChild(title);
+  card.appendChild(progress);
+  card.appendChild(content);
+
+  let localTotal = 0;
+  let localChecked = 0;
+
+  const questions = customQuestions[topic];
+  questions.forEach(([text, url], j) => {
+    if (["Easy", "Medium", "Hard"].includes(text)) {
+      const label = document.createElement("div");
+      label.innerHTML = `<span class="diff-label ${text.toLowerCase()}">${text}</span>`;
+      content.appendChild(label);
+      return;
+    }
+
+    const qDiv = document.createElement("div");
+    qDiv.className = "question";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = `t${i}-q${j}`;
+
+    const label = document.createElement("label");
+    label.setAttribute("for", `t${i}-q${j}`);
+    label.innerHTML = `<a href="${url}" target="_blank">${text}</a>`;
+
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        checkedCheckboxes++;
+        localChecked++;
+      } else {
+        checkedCheckboxes--;
+        localChecked--;
+      }
+      bar.style.width = `${(localChecked / localTotal) * 100}%`;
+      document.getElementById("overallProgress").style.width = `${(checkedCheckboxes / totalCheckboxes) * 100}%`;
+      
+      localStorage.setItem(input.id, input.checked);
+    });
+
+    const checked = localStorage.getItem(input.id) === 'true';
+    if (checked) {
+      input.checked = true;
+      checkedCheckboxes++;
+      localChecked++;
+    }
+
+    qDiv.appendChild(input);
+    qDiv.appendChild(label);
+    content.appendChild(qDiv);
+
+    localTotal++;
+    totalCheckboxes++;
+  });
+
+  // Modified click event to handle single open card
+  title.addEventListener('click', () => {
+    // Close the currently open card if it's not this one
+    if (currentlyOpenCard && currentlyOpenCard !== card) {
+      currentlyOpenCard.classList.remove('active');
+    }
+    
+    // Toggle this card
+    card.classList.toggle('active');
+    
+    // Update the currently open card reference
+    if (card.classList.contains('active')) {
+      currentlyOpenCard = card;
+    } else {
+      currentlyOpenCard = null;
+    }
+  });
+
+  topicsContainer.appendChild(card);
+});
+
+// Initialize progress bars
+document.getElementById("overallProgress").style.width = `${(checkedCheckboxes / totalCheckboxes) * 100}%`;
+document.querySelectorAll('.topic-card .progress-bar').forEach(bar => {
+  const card = bar.closest('.topic-card');
+  const checked = card.querySelectorAll('input:checked').length;
+  const total = card.querySelectorAll('input').length;
+  bar.style.width = `${(checked / total) * 100}%`;
+});
+  </script>
+</body>
+</html>
